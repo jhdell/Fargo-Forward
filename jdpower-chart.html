@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.D. Power 2025 Banking Satisfaction — ClearPath</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 960px;
+    height: 540px;
+    overflow: hidden;
+    background: #1A1A1A;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    width: 960px;
+    height: 540px;
+    background: #1A1A1A;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 40px 24px 40px;
+  }
+
+  /* Title */
+  .chart-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  .chart-subtitle {
+    font-size: 11px;
+    font-weight: 500;
+    color: #6B7280;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+
+  /* Chart area */
+  .chart-area {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Each row */
+  .bar-row {
+    display: flex;
+    align-items: center;
+    height: 34px;
+    position: relative;
+  }
+
+  /* Bank label */
+  .bank-label {
+    width: 128px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #E5E7EB;
+    text-align: right;
+    padding-right: 14px;
+    flex-shrink: 0;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .bank-label.wells-fargo {
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  /* Bar track */
+  .bar-track {
+    flex: 1;
+    position: relative;
+    height: 24px;
+  }
+
+  /* Bar fill */
+  .bar-fill {
+    height: 24px;
+    border-radius: 3px;
+    position: absolute;
+    left: 0;
+    top: 0;
+    transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .bar-fill.gray { background: #4B5563; }
+  .bar-fill.red  { background: #CD1409; }
+
+  /* Score label at end of bar */
+  .bar-score {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    margin-left: 7px;
+  }
+
+  /* Wells Fargo annotation */
+  .wf-annotation {
+    position: absolute;
+    font-size: 11px;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 50px;
+    background: rgba(205, 20, 9, 0.18);
+    border: 1px solid rgba(205, 20, 9, 0.45);
+    border-radius: 4px;
+    padding: 2px 7px;
+  }
+
+  /* Reference line container — sits over the track area */
+  .ref-line-layer {
+    position: absolute;
+    top: 0;
+    left: 128px; /* same as label width */
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+  }
+
+  .ref-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    border-left: 1.5px dashed #9CA3AF;
+    opacity: 0.7;
+  }
+
+  .ref-label {
+    position: absolute;
+    top: -20px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #9CA3AF;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    letter-spacing: 0.02em;
+  }
+
+  /* X-axis ticks */
+  .x-axis {
+    display: flex;
+    margin-left: 128px;
+    margin-top: 10px;
+    position: relative;
+  }
+
+  .x-axis-tick {
+    font-size: 10px;
+    color: #4B5563;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    position: absolute;
+    transform: translateX(-50%);
+  }
+
+  /* Footer */
+  .chart-footer {
+    margin-top: 14px;
+    font-size: 9.5px;
+    color: #4B5563;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
+  /* Gap marker between Wells Fargo and industry avg */
+  .gap-callout {
+    font-size: 10px;
+    font-weight: 600;
+    color: #9CA3AF;
+    margin-left: 7px;
+    white-space: nowrap;
+    align-self: center;
+    opacity: 0.8;
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+
+  <!-- Title -->
+  <div class="chart-title">J.D. Power customer satisfaction: Wells Fargo vs. major U.S. banks (2025)</div>
+  <div class="chart-subtitle">Overall Satisfaction Index Score · Higher is better · Scale: 630–710</div>
+
+  <!-- Chart -->
+  <div class="chart-area" id="chartArea">
+
+    <!-- Reference line layer (rendered behind bars via z-index) -->
+    <div class="ref-line-layer" id="refLineLayer" style="z-index: 0;">
+      <!-- injected by JS -->
+    </div>
+
+    <!-- Bar rows (rendered above ref line) -->
+    <div id="barRows" style="position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
+    </div>
+
+  </div>
+
+  <!-- X-axis -->
+  <div class="x-axis" id="xAxis" style="height: 14px;"></div>
+
+  <!-- Footer -->
+  <div class="chart-footer">Source: J.D. Power 2025 U.S. National Banking Satisfaction Study, December 11, 2025</div>
+
+</div>
+
+<script>
+const data = [
+  { bank: "Capital One",    score: 702, isWF: false },
+  { bank: "U.S. Bank",      score: 679, isWF: false },
+  { bank: "Chase",          score: 677, isWF: false },
+  { bank: "Bank of America",score: 665, isWF: false },
+  { bank: "PNC",            score: 663, isWF: false },
+  { bank: "Citi",           score: 660, isWF: false },
+  { bank: "Truist",         score: 652, isWF: false },
+  { bank: "TD Bank",        score: 651, isWF: false },
+  { bank: "Wells Fargo",    score: 646, isWF: true  },
+];
+
+const MIN = 630;
+const MAX = 710;
+const RANGE = MAX - MIN;
+const AVG  = 666;
+
+function pct(score) {
+  return ((score - MIN) / RANGE) * 100;
+}
+
+// Build bar rows
+const container = document.getElementById("barRows");
+
+data.forEach((d, i) => {
+  const row = document.createElement("div");
+  row.className = "bar-row";
+
+  // Label
+  const label = document.createElement("div");
+  label.className = d.isWF ? "bank-label wells-fargo" : "bank-label";
+  label.textContent = d.bank;
+  row.appendChild(label);
+
+  // Track
+  const track = document.createElement("div");
+  track.className = "bar-track";
+
+  // Bar fill
+  const fill = document.createElement("div");
+  fill.className = d.isWF ? "bar-fill red" : "bar-fill gray";
+  fill.style.width = "0%"; // animate in
+  fill.style.left = "0px";
+  track.appendChild(fill);
+
+  // Score label
+  const scoreLabel = document.createElement("div");
+  scoreLabel.className = "bar-score";
+  scoreLabel.textContent = d.score;
+  track.appendChild(scoreLabel);
+
+  // WF annotation
+  if (d.isWF) {
+    const ann = document.createElement("div");
+    ann.className = "wf-annotation";
+    ann.textContent = "Dead last — 9th of 9";
+    track.appendChild(ann);
+  }
+
+  row.appendChild(track);
+  container.appendChild(row);
+
+  // Animate in after short delay
+  setTimeout(() => {
+    fill.style.width = pct(d.score) + "%";
+    // Position score label after bar
+    scoreLabel.style.left = "calc(" + pct(d.score) + "% + 4px)";
+    if (d.isWF) {
+      // position annotation further right
+      const ann = track.querySelector(".wf-annotation");
+      if (ann) ann.style.left = "calc(" + pct(d.score) + "% + 42px)";
+    }
+  }, 80 + i * 60);
+});
+
+// Position score labels immediately too (set via left)
+// (already done in timeout above)
+
+// Build reference line
+const refLayer = document.getElementById("refLineLayer");
+const refPct = pct(AVG);
+
+const line = document.createElement("div");
+line.className = "ref-line";
+line.style.left = refPct + "%";
+refLayer.appendChild(line);
+
+const refLbl = document.createElement("div");
+refLbl.className = "ref-label";
+refLbl.textContent = "Industry avg (666)";
+refLbl.style.left = refPct + "%";
+refLayer.appendChild(refLbl);
+
+// Build x-axis ticks
+const xAxis = document.getElementById("xAxis");
+const ticks = [630, 640, 650, 660, 670, 680, 690, 700, 710];
+ticks.forEach(t => {
+  const tick = document.createElement("div");
+  tick.className = "x-axis-tick";
+  tick.textContent = t;
+  tick.style.left = pct(t) + "%";
+  xAxis.appendChild(tick);
+});
+</script>
+</body>
+</html>
