@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClearPath — Source Index</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wf-red: #CD1409;
+            --wf-gold: #FFCD11;
+            --wf-dark: #1a1a1a;
+            --wf-gray: #2d2d2d;
+            --wf-light: #f5f3ef;
+            --wf-text: #3a3a3a;
+            --wf-muted: #6b6b6b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--wf-light);
+            color: var(--wf-text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .header {
+            background: var(--wf-dark);
+            padding: 2.5rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--wf-red), var(--wf-gold));
+        }
+
+        .header-inner {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--wf-red);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 1.25rem;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            color: white;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+
+        .header h1 span {
+            color: var(--wf-gold);
+        }
+
+        .header p {
+            color: #a0a0a0;
+            font-size: 1rem;
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem 4rem;
+        }
+
+        .intro {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem 1.75rem;
+            margin-bottom: 2.5rem;
+            border-left: 4px solid var(--wf-gold);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .intro p {
+            font-size: 0.95rem;
+            color: var(--wf-muted);
+            line-height: 1.7;
+        }
+
+        .slide-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .slide-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .slide-number {
+            background: var(--wf-red);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .slide-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--wf-dark);
+        }
+
+        .source-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .source-item {
+            background: white;
+            border-radius: 6px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .source-item:hover {
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+            transform: translateY(-1px);
+        }
+
+        .source-tag {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            flex-shrink: 0;
+            margin-top: 0.15rem;
+        }
+
+        .tag-government { background: #e8f0fe; color: #1a56db; }
+        .tag-industry { background: #fef3c7; color: #92400e; }
+        .tag-company { background: #fee2e2; color: #991b1b; }
+        .tag-research { background: #ecfdf5; color: #065f46; }
+        .tag-legal { background: #f3e8ff; color: #6b21a8; }
+        .tag-media { background: #f1f5f9; color: #475569; }
+
+        .source-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .source-claim {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--wf-dark);
+            margin-bottom: 0.2rem;
+            line-height: 1.4;
+        }
+
+        .source-detail {
+            font-size: 0.82rem;
+            color: var(--wf-muted);
+            line-height: 1.5;
+        }
+
+        .source-link-icon {
+            color: var(--wf-red);
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            margin-top: 0.2rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .source-item:hover .source-link-icon {
+            opacity: 1;
+        }
+
+        .divider {
+            height: 1px;
+            background: #e5e5e5;
+            margin: 2.5rem 0;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--wf-muted);
+            font-size: 0.82rem;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        .footer a {
+            color: var(--wf-red);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 640px) {
+            .header h1 { font-size: 1.6rem; }
+            .container { padding: 1.5rem 1rem 3rem; }
+            .source-item { flex-direction: column; gap: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-inner">
+        <div class="header-badge">ClearPath · Source Index</div>
+        <h1>Every Claim. <span>Every Source.</span></h1>
+        <p>Jacob Dell · Economics & Anthropology · The University of Texas at Austin</p>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="intro">
+        <p>This page lists every data point, statistic, and factual claim made in the ClearPath presentation alongside its original source. All links are clickable and point to the primary source material. This index was compiled to ensure full transparency and verifiability — consistent with ClearPath's core principle that trust must be provable.</p>
+    </div>
+
+    <!-- SLIDE 2 -->
+    <div class="slide-section">
+        <div class="slide-header">
+            <div class="slide-number">02</div>
+            <div class="slide-title">The Problem</div>
+        </div>
+        <div class="source-list">
+            <a href="https://www.ftc.gov/news-events/news/press-releases/2025/03/new-ftc-data-show-big-jump-reported-losses-fraud-125-billion-2024" target="_blank" class="source-item">
+                <span class="source-tag tag-government">Government</span>
+                <div class="source-content">
+                    <div class="source-claim">$12.5 billion in U.S. consumer fraud losses in 2024 — up 25% YoY</div>
+                    <div class="source-detail">Federal Trade Commission — Consumer Sentinel Network Data Book 2024, published March 2025</div>
+                </div>
+                <span class="source-link-icon">↗</span>
+            </a>
+            <a href="https://www.cnn.com/2024/12/20/business/zelle-fraud-lawsuit-banks" target="_blank" class="source-item">
+                <span class="source-tag tag-legal">Legal</span>
+                <div class="source-content">
+                    <div class="source-claim">$220M in Wells Fargo Zelle fraud losses — 280K customers filed complaints</div>
+                    <div class="source-detail">CFPB Complaint, December 20, 2024 — reported by CNN, NPR, CNBC. Quote: "customers who filed fraud complaints were largely denied assistance — some were told to contact the fraudsters directly."</div>
+                </div>
+                <span class="source-link-icon">↗</span>
+            </a>
+            <a href="https://www.fico.com/en/newsroom/new-fico-survey-consumers-will-switch-banks-if-fraud-prevention-expectations-are-not-met" target="_blank" class="source-item">
+                <span class="source-tag tag-research">Research</span>
+                <div class="source-content">
+                    <div class="source-claim">73% of consumers would feel positive about their bank stopping RTP scam transactions</div>
+                    <div class="source-detail">FICO 2024 Global Scams Impact Survey — published November 13, 2024. Survey of 13,000 consumers across 14 countries.</div>
+                </div>
+                <span class="source-link-icon">↗</span>
+            </a>
+            <a href="https://ag.ny.gov/press-release/2025/attorney-general-james-sues-company-behind-zelle-enabling-widespread-fraud" target="_blank" class="source-item">
+                <span class="source-tag tag-legal">Legal</span>
+                <div class="source-content">
+                    <div class="source-claim">$1B+ in consumer losses — NY AG lawsuit against Zelle operator</div>
+                    <div class="source-detail">New York Attorney General Letitia James — lawsuit filed August 13, 2025 against Early Warning Services, LLC</div>
+                </div>
+                <span class="source-link-icon">↗</span>
+            </a>
+            <a href="https://www.jdpower.com/business/rankings/banking/national-banking-satisfaction" target="_blank" class="source-item">
+                <span class="source-tag tag-industry">Industry</span>
+                <div class="source-content">
+                    <div class="source-claim">Wells Fargo scores 646 — dead last, 9th of 9 major U.S. banks (industry avg: 666)</div>
+                    <div class="source-detail">J.D. Power 2025 U.S. National Banking Satisfaction Study — published December 11, 2025</div>
+                </div>
+                <span class="source-link-icon">↗</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- SLIDE 3 -->
+    <div class="slide-section">
+        <div class="slide-header">
+            <div class="slide-number">03</div>
+            <div class="slide-title">The Solution</div>
+        </div>
+        <div class="source-list">
+            <a href="https://newsroom.wf.com/news-releases/news-details/2026/Wells-Fargo-Reaches-Major-Digital-Milestones/default.aspx" target="_blank" class="source-item">
+                <span class="source-tag tag-company">Company</span>
+                <div class="source-content">
+                    <div class="source-claim">Fargo AI: 1B+ interactions, 33M mobile users, 4.9-star App Store rating</div>
+                    <div class="source-detail">Wells Fargo Newsroom — "Wells Fargo Reaches Major Digital Milestones," March 26, 2026</div>
+                </div>
+                <span class="source-link-icon">↗</span>
+            </a>
+            <a href="https://jhdell.github.io/Fargo-Forward" target="_blank" class="source-item">
+                <span class="source-tag tag-research">Prototype</span>
+                <div class="source-content">
+                    <div class="source-claim">ClearPath live demo — 0.8s detection time, 0.3% false positive rate</div>
+                    <div class="source-detail">Functional prototype built by Jacob Dell. Performance metrics are demo specifications, not sourced claims.</div>
+                </div>
+                <span class="source-link-icon">↗</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- SLIDE 4 -->
+    <div class="slide-section">
+        <div class="slide-header">
+            <div class="slide-number">04</div>
+            <div class="slide-title">Implementation</div>
+        </div>
+        <div class="source-list">
+            <a href="https://www.pega.com/customers/wells-fargo-customer-decision-hub" target="_blank" class="source-item">
+                <span class="source-tag tag-company">Company</span>
+                <div class="source-content">
+                    <div class="source-claim">Pega Customer Decision Hub — thousands of real-time AI decisions/sec at Wells Fargo</div>
+                    <div class="source-detail">Pega case study — Wells Fargo engages 70M customers with real-time AI decisioning across all channels</div>
+                </div>
+                <span class="source-link-icon">↗</span>
+            </a>
+            <a href="https://blogs.nvidia.com/blog/wells-fargo-examines-explainable-ai-for-modeling-lending-risk/" target="_blank" class="source-item">
+                <span class="source-tag tag-research">Research</span>
+                <div class="source-content">
+                    <div class="source-claim">LIFE (Linear Iterative Feature Embedding) explainability algorithm</div>
+                    <div class="source-detail">NVIDIA Blog — "Wells Fargo Examines Explainable AI for Modeling Lending Risk," GTC 2021. Developed by Wells Fargo's Corporate Model Risk team.</div>
+                </div>
+                <span class="source-link-icon">↗</span>
+            </a>
+            <a href="https://www.klover.ai/wells-fargo-ai-strategy-analysis-of-dominance-in-financial-services-ai/" target="_blank" class="source-item">
+                <span class="source-tag tag-industry">Industry</span>
+                <div class="source-content">
+                    <div class="source-claim">Google Agentspace deployed at Wells Fargo for marketing, HR, sales, and engineering</div>
+                    <div class="source-detail">Klover.ai — "Wells Fargo AI Strategy: Analysis of Dominance in Financial Services AI," July 2025</div>
+                </div>
+                <span class="source-link-icon">↗</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- SLIDE 5 -->
+    <div class="slide-section">
+        <div class="slide-header">
+            <div class="slide-number">05</div>
+            <div class="slide-title">Why Wells Fargo?</div>
+        </div>
+        <div class="source-list">
+            <a href="https://www.bloomberg.com/news/articles/2026-03-05/wells-fargo-free-of-consent-orders-for-first-time-in-15-years" target="_blank" class="source-item">
+                <span class="source-tag tag-media">Media</span>
+                <div class="source-content">
+                    <div class="source-claim">Fed consent order terminated March 5, 2026 — first time in 15 years with zero regulatory actions</div>
+                    <div class="source-detail">Bloomberg — "Wells Fargo Free of Consent Orders for First Time in 15 Years," March 5, 2026. Also: Federal Reserve press release, same date.</div>
+                </div>
+                <span class="source-link-icon">↗</span>
+            </a>
+            <a href="https://newsroom.wf.com/news-releases/news-details/2026/Wells-Fargo-Reaches-Major-Digital-Milestones/default.aspx" target="_blank" class="source-item">
+                <span class="source-tag tag-company">Company</span>
+                <div class="source-content">
+                    <div class="source-claim">70M+ customers, ~4K branches, $21.3B FY2025 net income</div>
+                    <div class="source-detail">Wells Fargo 2025 Annual Report & Wells Fargo Newsroom, March 26, 2026</div>
+                </div>
+                <span class="source-link-icon">↗</span>
+            </a>
+            <a href="https://techcrunch.com/sponsor/wells-fargo/why-ai-doesnt-have-to-be-a-black-box/" target="_blank" class="source-item">
+                <span class="source-tag tag-media">Media</span>
+                <div class="source-content">
+                    <div class="source-claim">Zero PII sent to external LLMs — enforced by Fargo AI data policy</div>
+                    <div class="source-detail">TechCrunch — "Why AI Doesn't Have to Be a Black Box" (Wells Fargo sponsored content), October 2022. Confirmed by Wells Fargo Newsroom, March 2026.</div>
+                </div>
+                <span class="source-link-icon">↗</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- SLIDE 6 -->
+    <div class="slide-section">
+        <div class="slide-header">
+            <div class="slide-number">06</div>
+            <div class="slide-title">Impact</div>
+        </div>
+        <div class="source-list">
+            <div class="source-item" style="cursor: default;">
+                <span class="source-tag tag-research">Analysis</span>
+                <div class="source-content">
+                    <div class="source-claim">All impact claims on this slide are derived from data points sourced on previous slides</div>
+                    <div class="source-detail">The J.D. Power target (646 → 665+, Top 5 within 12 months), the $220M exposure figure, and the competitive moat framing are analytical conclusions drawn from the verified sources listed above.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="footer">
+        <p><strong>ClearPath</strong> — Turning Fraud Prevention into Trust with AI</p>
+        <p style="margin-top: 0.5rem;">Jacob Dell · <a href="mailto:jacob.dell.tx@gmail.com">jacob.dell.tx@gmail.com</a> · 512-827-1869</p>
+        <p style="margin-top: 0.3rem;">Live Demo: <a href="https://jhdell.github.io/Fargo-Forward" target="_blank">jhdell.github.io/Fargo-Forward</a></p>
+        <p style="margin-top: 1rem; font-size: 0.75rem; color: #999;">Wells Fargo × GCA Competition · 2026 · All sources accessed and verified as of April 2026</p>
+    </div>
+
+</div>
+
+</body>
+</html>
